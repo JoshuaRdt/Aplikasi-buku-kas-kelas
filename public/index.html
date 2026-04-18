@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Kas Database</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 800px; margin: 0 auto; }
+        
+        .header {
+            text-align: center;
+            color: #fff;
+            padding: 30px 0;
+        }
+        .header h1 { font-size: 2rem; font-weight: 700; }
+        
+        .saldo-card {
+            background: linear-gradient(135deg, #06d6a0, #118ab2);
+            border-radius: 16px;
+            padding: 25px;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .saldo-label { font-size: .8rem; opacity: .9; letter-spacing: 1px; }
+        .saldo-amount { font-size: 2.5rem; font-weight: 700; }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media(max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: .85rem;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: .9rem;
+            transition: .3s;
+        }
+        .form-control:focus { outline: none; border-color: #667eea; }
+        
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23718096' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat right 15px center;
+            background-size: 12px;
+            padding-right: 40px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,.4);
+        }
+        
+        .transaction-list { max-height: 400px; overflow-y: auto; }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 3px solid transparent;
+            transition: .3s;
+        }
+        .transaction-item:hover {
+            background: #edf2f7;
+            transform: translateX(3px);
+        }
+        .transaction-item.income { border-left-color: #06d6a0; }
+        .transaction-item.expense { border-left-color: #ef476f; }
+        
+        .transaction-info h4 { font-size: .9rem; color: #2d3748; }
+        .transaction-info p { font-size: .75rem; color: #a0aec0; }
+        
+        .amount { font-weight: 700; font-size: .9rem; }
+        .amount.income { color: #06d6a0; }
+        .amount.expense { color: #ef476f; }
+        
+        .btn-delete {
+            background: #fed7d7;
+            color: #e53e3e;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .3s;
+        }
+        .btn-delete:hover { background: #e53e3e; color: #fff; }
+        
+        .empty-state { text-align: center; padding: 30px; color: #a0aec0; }
+        
+        .footer { text-align: center; padding: 20px; color: rgba(255,255,255,.7); font-size: .8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-book-open"></i> BUKU KAS KELASKU</h1>
+        </div>
+        
+        <div class="saldo-card">
+            <div class="saldo-label">TOTAL SALDO</div>
+            <div class="saldo-amount">Rp <span id="angka-saldo">0</span></div>
+        </div>
+        
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header"><i class="fas fa-plus-circle"></i> Catat Transaksi</div>
+                
+                <div class="form-group">
+                    <label>Pilih Siswa</label>
+                    <select id="pilih-siswa" class="form-control">
+                        <option value="">-- Pilih Nama Siswa --</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Nominal (Rp)</label>
+                    <input type="number" id="input-nominal" class="form-control" placeholder="Contoh: 10000">
+                </div>
+                
+                <div class="form-group">
+                    <label>Jenis</label>
+                    <select id="input-jenis" class="form-control">
+                        <option value="pemasukan">Pemasukan</option>
+                        <option value="pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="kirimTransaksi()"><i class="fas fa-save"></i> Simpan</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-header"><i class="fas fa-history"></i> Riwayat</div>
+                <div class="transaction-list" id="daftar-riwayat">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt fa-2x"></i>
+                        <p>Belum ada transaksi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer"> Buku Kas Kelas</div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
